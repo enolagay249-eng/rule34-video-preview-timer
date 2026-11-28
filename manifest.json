@@ -1,0 +1,22 @@
+{
+  "manifest_version": 2,
+  "name": "Video Timing",
+  "version": "1.0",
+  "description": "Shows video duration on rule34.xxx video thumbnails.",
+  "content_scripts": [
+    {
+      "matches": [
+        "*://rule34.xxx/*",
+        "*://*.rule34.xxx/*"
+      ],
+      "js": [
+        "content.js"
+      ]
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "video-timing@local"
+    }
+  }
+}
