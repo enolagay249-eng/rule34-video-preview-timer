@@ -27,16 +27,21 @@ function main() {
     });
   }
 
-  // Wrap the img in a shrink-to-fit box so the label sits on the image, not the (larger) container.
+  // Don't wrap the img: site CSS sizes it relative to its parent (wrapping blew up vertical thumbs).
+  // Anchor the label to the img's bottom-right corner, measured inside the (larger) parent.
   function label(img, text) {
-    const box = document.createElement('span');
-    box.style.cssText = 'position:relative;display:inline-block;line-height:0';
-    img.before(box);
-    box.appendChild(img);
+    const p = img.parentElement;
+    if (getComputedStyle(p).position === 'static') p.style.position = 'relative';
     const s = document.createElement('span');
     s.textContent = text;
-    s.style.cssText = 'position:absolute;right:2px;bottom:2px;background:rgba(0,0,0,.75);color:#fff;font:bold 11px/1.2 sans-serif;padding:1px 4px;border-radius:3px;pointer-events:none';
-    box.appendChild(s);
+    s.style.cssText = 'position:absolute;transform:translate(-100%,-100%);background:rgba(0,0,0,.75);color:#fff;font:bold 11px/1.2 sans-serif;padding:1px 4px;border-radius:3px;pointer-events:none;white-space:nowrap';
+    p.appendChild(s);
+    const place = () => {
+      const r = img.getBoundingClientRect(), q = p.getBoundingClientRect();
+      s.style.left = (r.right - q.left - p.clientLeft - 2) + 'px';
+      s.style.top = (r.bottom - q.top - p.clientTop - 2) + 'px';
+    };
+    img.complete ? place() : img.addEventListener('load', place, { once: true });
   }
 
   async function handle({ img, id }) {
